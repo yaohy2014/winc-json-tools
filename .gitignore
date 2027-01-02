@@ -1,0 +1,13 @@
+# Rust build output
+target/
+# Packages produced by `winc plugin pack` or the release workflow
+*.zip
+# Local editor / OS files
+.openidea/
+.DS_Store
+Thumbs.db
+*.pdb
+*.swp
+
+# Local assistant memory state
+.memsearch/

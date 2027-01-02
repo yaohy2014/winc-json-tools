@@ -1,0 +1,21 @@
+[package]
+name = "winc-json-tools"
+version = "1.2.1"
+edition = "2021"
+license = "MIT"
+description = "JSON helper operations for the Winc plugin of the same name."
+
+[lib]
+name = "winc_json_tools"
+path = "src/lib.rs"
+
+[[bin]]
+name = "winc-json-tools"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

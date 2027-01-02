@@ -1,0 +1,19 @@
+{
+  "plugin.name": "Winc JSON 工具",
+  "plugin.description": "美化、压缩、转义、反转义和校验 JSON，大数保持完整精度。",
+  "setting.indent.title": "缩进",
+  "setting.indent.description": "美化命令使用的缩进方式。",
+  "setting.indent.two": "2 个空格",
+  "setting.indent.four": "4 个空格",
+  "setting.indent.tab": "制表符",
+  "command.beautify": "winc-json: 美化",
+  "command.uglify": "winc-json: 压缩",
+  "command.escape": "winc-json: 转义",
+  "command.unescape": "winc-json: 反转义",
+  "command.validate": "winc-json: 校验",
+  "command.beautifySelection": "winc-json: 美化选区",
+  "command.uglifySelection": "winc-json: 压缩选区",
+  "command.escapeSelection": "winc-json: 转义选区",
+  "command.unescapeSelection": "winc-json: 反转义选区",
+  "command.validateSelection": "winc-json: 校验选区"
+}

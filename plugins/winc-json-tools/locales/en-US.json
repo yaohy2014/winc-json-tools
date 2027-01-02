@@ -1,0 +1,19 @@
+{
+  "plugin.name": "Winc JSON Tools",
+  "plugin.description": "Beautify, uglify, escape, unescape and validate JSON. Large numbers keep their full precision.",
+  "setting.indent.title": "Indentation",
+  "setting.indent.description": "Indentation used by the Beautify commands.",
+  "setting.indent.two": "2 spaces",
+  "setting.indent.four": "4 spaces",
+  "setting.indent.tab": "Tab",
+  "command.beautify": "winc-json: Beautify",
+  "command.uglify": "winc-json: Uglify",
+  "command.escape": "winc-json: Escape",
+  "command.unescape": "winc-json: Unescape",
+  "command.validate": "winc-json: Validate",
+  "command.beautifySelection": "winc-json: Beautify Selection",
+  "command.uglifySelection": "winc-json: Uglify Selection",
+  "command.escapeSelection": "winc-json: Escape Selection",
+  "command.unescapeSelection": "winc-json: Unescape Selection",
+  "command.validateSelection": "winc-json: Validate Selection"
+}

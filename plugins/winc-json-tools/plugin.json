@@ -1,0 +1,220 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "id": "yaohy2014.winc-json-tools",
+  "name": "%plugin.name%",
+  "description": "%plugin.description%",
+  "version": "1.2.1",
+  "winc": ">=0.4.0",
+  "license": "MIT",
+  "categories": [
+    "tools"
+  ],
+  "platforms": [
+    "macos",
+    "linux",
+    "windows"
+  ],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/bin/winc-json-tools.exe"
+    },
+    {
+      "kind": "process",
+      "command": "${plugin:dir}/bin/winc-json-tools-unix"
+    }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "indent",
+        "title": "%setting.indent.title%",
+        "description": "%setting.indent.description%",
+        "type": "choice",
+        "options": [
+          "2",
+          "4",
+          "tab"
+        ],
+        "optionLabels": [
+          "%setting.indent.two%",
+          "%setting.indent.four%",
+          "%setting.indent.tab%"
+        ],
+        "default": "2"
+      }
+    ],
+    "commands": [
+      {
+        "id": "beautify",
+        "title": "%command.beautify%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "beautify",
+          "${setting:indent}"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "uglify",
+        "title": "%command.uglify%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "uglify"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "escape",
+        "title": "%command.escape%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "escape"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "unescape",
+        "title": "%command.unescape%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "unescape"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": "replaceDocument"
+      },
+      {
+        "id": "validate",
+        "title": "%command.validate%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "validate"
+        ],
+        "in": "background",
+        "stdin": "document",
+        "output": {
+          "to": "notify",
+          "title": false
+        }
+      },
+      {
+        "id": "beautify-selection",
+        "title": "%command.beautifySelection%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "beautify",
+          "${setting:indent}"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": "replaceSelectionAndKeep"
+      },
+      {
+        "id": "uglify-selection",
+        "title": "%command.uglifySelection%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "uglify"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": "replaceSelectionAndKeep"
+      },
+      {
+        "id": "escape-selection",
+        "title": "%command.escapeSelection%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "escape"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": "replaceSelectionAndKeep"
+      },
+      {
+        "id": "unescape-selection",
+        "title": "%command.unescapeSelection%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "unescape"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": "replaceSelectionAndKeep"
+      },
+      {
+        "id": "validate-selection",
+        "title": "%command.validateSelection%",
+        "command": {
+          "windows": "${plugin:dir}/bin/winc-json-tools.exe",
+          "macos": "${plugin:dir}/bin/winc-json-tools-unix",
+          "linux": "${plugin:dir}/bin/winc-json-tools-unix"
+        },
+        "shell": false,
+        "args": [
+          "validate"
+        ],
+        "in": "background",
+        "stdin": "selection",
+        "output": {
+          "to": "notify",
+          "title": false
+        }
+      }
+    ]
+  }
+}

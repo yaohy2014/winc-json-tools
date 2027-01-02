@@ -1,0 +1,19 @@
+# 改动说明
+
+## 1.2.0 → 1.2.1
+
+v1.2.0 的 Release 已经包含 Linux/macOS 可执行文件（都在插件 ZIP 里），但发布工作流只附带了这一个插件 ZIP；参考仓库是 code 插件，把六个平台的二进制分别作为 Release 附件供 `main.binaries` 下载。本次只调整发布附件和版本号，插件行为没变。
+
+- **发布附件**：`.github/workflows/build.yml` 的 release 任务现在额外生成并上传五个平台压缩包：`winc-json-tools-windows-x64.zip`、`winc-json-tools-macos-x64.zip`、`winc-json-tools-macos-arm64.zip`、`winc-json-tools-linux-x64.zip`、`winc-json-tools-linux-arm64.zip`。每个包里是 `bin/` 中对应的已提交二进制（Unix 包里命名为 `winc-json-tools`，Windows 包里为 `winc-json-tools.exe`，权限 755）。插件 ZIP 仍然包含全部二进制，是安装用的包；平台附件是同一批二进制的手动下载副本。
+- **版本**：从 1.2.0 升到 1.2.1，因为 v1.2.0 已发布，工作流会拒绝覆盖已有 Release。同步 `plugin.json`、`Cargo.toml`、`Cargo.lock`、CHANGELOG、README、测试断言。
+- **说明**：Windows ARM64 仍通过 x64 模拟运行 Windows x64 二进制，所以没有单独的 `windows-arm64` 附件。
+
+版本 1.1.0 → 1.2.0。JSON 解析、格式化、转义等命令行为没变，命令和设置也没动，新增 macOS 和 Linux 支持。
+
+- **平台**：清单的 `platforms` 从 `["windows"]` 改为 `["macos", "linux", "windows"]`。十条命令的 `command` 改为按系统分键的对象：Windows 仍是 `bin/winc-json-tools.exe`，macOS 和 Linux 使用 `bin/winc-json-tools-unix`。
+- **二进制**：`bin/` 里提交六个文件：Windows x64 的 `winc-json-tools.exe`（Windows on ARM 通过 x64 模拟运行），macOS x64/arm64 的 `winc-json-tools-macos-x64`/`-arm64`，Linux x64/arm64 的静态 musl 可执行文件 `winc-json-tools-linux-x64`/`-arm64`，以及 Unix 启动脚本 `winc-json-tools-unix`。启动脚本按 `uname -s`/`uname -m` 选择对应的二进制。
+- **命名坑**：启动脚本不能叫 `bin/winc-json-tools`，在 Windows/MSYS 上它会和 `bin/winc-json-tools.exe` 撞名被当成同一个文件，所以叫 `winc-json-tools-unix`。Unix 的脚本和二进制需要在 git 里标记为可执行文件（`100755`）。
+- **权限**：从一条 `process` 权限变成两条：`${plugin:dir}/bin/winc-json-tools.exe` 和 `${plugin:dir}/bin/winc-json-tools-unix`，与命令目标一致。
+- **CI**：参考 `xrr2016/winc-file-size` 的构建矩阵重写了 `.github/workflows/build.yml`。`check` 不变；`build` 用矩阵编译 Windows x64、Linux x64/arm64（`rust-lld` 链接静态 musl）、macOS x64/arm64，运行主机测试，在能运行的平台上对已提交二进制做冒烟检查，并把新构建的二进制作为工作流附件上传；`release` 仍用已提交的插件文件（现在包含 `bin/` 里的全部文件：五个可执行文件加一个启动脚本）打确定性 ZIP 并发布 `v<version>`。工作流仍然不提交、不推送二进制：声明式插件不能用 `main.binaries`，二进制必须留在 `bin/` 里；改源码后从本地或工作流附件更新 `bin/` 再随 PR 提交。
+- **测试**：更新清单断言；检查每条命令的目标文件存在、启动脚本内容正确，以及每个已提交二进制的 PE/ELF/Mach-O 文件头和机器类型。
+- **文档与版本**：版本升到 1.2.0，同步 `plugin.json`、`Cargo.toml`、`Cargo.lock`、CHANGELOG、中英文 README、根 README、两份 AGENTS.md。

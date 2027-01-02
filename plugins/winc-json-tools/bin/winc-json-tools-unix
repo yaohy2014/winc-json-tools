@@ -1,0 +1,26 @@
+#!/bin/sh
+# Run the bundled binary for this system and architecture.
+set -eu
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+case "$(uname -s)" in
+  Darwin) os=macos ;;
+  Linux) os=linux ;;
+  *)
+    echo "winc-json-tools: unsupported system: $(uname -s)" >&2
+    exit 2
+    ;;
+esac
+case "$(uname -m)" in
+  x86_64 | amd64) arch=x64 ;;
+  arm64 | aarch64) arch=arm64 ;;
+  *)
+    echo "winc-json-tools: unsupported architecture: $(uname -m)" >&2
+    exit 2
+    ;;
+esac
+binary="$dir/winc-json-tools-$os-$arch"
+if [ ! -x "$binary" ]; then
+  echo "winc-json-tools: missing executable: $binary" >&2
+  exit 2
+fi
+exec "$binary" "$@"

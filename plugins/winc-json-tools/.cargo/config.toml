@@ -1,0 +1,4 @@
+# Keep the bundled Windows executable self-contained: it should not require
+# the Visual C++ runtime DLLs on the machine running Winc.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

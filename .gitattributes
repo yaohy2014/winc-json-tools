@@ -1,0 +1,3 @@
+# Keep the Unix launcher byte-identical (LF) on every checkout.
+plugins/winc-json-tools/bin/* binary
+plugins/winc-json-tools/bin/winc-json-tools-unix text eol=lf
