@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3
+
+- Restored the plugin ID to `yaohy2014.winc-json-tools` so it matches the plugin directory and bundled binary names. The repository remains `yaohy2014/winc-tools`, and the Registry registration file is `plugins/yaohy2014.winc-json-tools.toml`. Commands, settings, permissions, bundled binaries and plugin behaviour are unchanged.
+- Bumped the version because release `v1.2.2` is already published and the release workflow refuses to overwrite it.
+
 ## 1.2.2
 
 - Renamed the plugin ID from `yaohy2014.winc-json-tools` to `yaohy2014.winc-tools` to match the renamed repository `yaohy2014/winc-tools`. The Registry registration file is now `plugins/yaohy2014.winc-tools.toml`. Commands, settings, permissions, bundled binaries and plugin behaviour are unchanged.

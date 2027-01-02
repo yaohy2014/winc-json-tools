@@ -417,9 +417,9 @@ fn manifest_and_locales_are_consistent() {
         Value::Number(Number::Float(value)) if *value == 1.0
     ));
     assert_eq!(text(field(&manifest, "type")), "declarative");
-    assert_eq!(text(field(&manifest, "id")), "yaohy2014.winc-tools");
+    assert_eq!(text(field(&manifest, "id")), "yaohy2014.winc-json-tools");
     assert_eq!(text(field(&manifest, "license")), "MIT");
-    assert_eq!(text(field(&manifest, "version")), "1.2.2");
+    assert_eq!(text(field(&manifest, "version")), "1.2.3");
     assert!(member(&manifest, "requires").is_none());
 
     let platforms: Vec<String> = array(field(&manifest, "platforms"))

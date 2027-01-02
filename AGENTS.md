@@ -9,7 +9,7 @@ Winc Registry plugin repository. The plugin lives in `plugins/winc-json-tools/` 
 
 ## Plugin ID
 
-`id` is `yaohy2014.winc-tools`: Winc's globally unique plugin identifier, two dot-separated lowercase segments of the form `<publisher>.<name>` (`winc.*` is reserved for official plugins). It is the identity the Winc Registry indexes; the registration file is named `plugins/<id>.toml`. Once registered, an ID cannot be reassigned. Renaming it is a breaking identity change: update the manifest, the registration filename and every ID reference in the READMEs, `AGENTS.md` and root `README.md` together.
+`id` is `yaohy2014.winc-json-tools`: Winc's globally unique plugin identifier, two dot-separated lowercase segments of the form `<publisher>.<name>` (`winc.*` is reserved for official plugins). It is the identity the Winc Registry indexes; the registration file is named `plugins/<id>.toml`. Once registered, an ID cannot be reassigned. Renaming it is a breaking identity change: update the manifest, the registration filename and every ID reference in the READMEs, `AGENTS.md` and root `README.md` together.
 
 `tests/cli.rs` asserts that the manifest version appears in `CHANGELOG.md` and the READMEs, that the declared license matches the LICENSE text and the repository `LICENSE`, and that locale keys referenced by the manifest exist in both `locales/en-US.json` and `locales/zh-CN.json`.
 
@@ -34,4 +34,4 @@ From `plugins/winc-json-tools/`: `cargo fmt --check`, `cargo clippy --all-target
 
 ## Registry publishing
 
-Push to the default branch, copy the full commit SHA, and open a PR to `DEEIX-AI/winc-registry` adding `plugins/yaohy2014.winc-tools.toml` with `repository`, `owner_id`, `repository_id`, `path = "plugins/winc-json-tools"`, `version` and `commit` (and `[[authors]]`). The plugin READMEs must disclose what the program reads, stores and sends; keep them accurate when behaviour changes.
+Push to the default branch, copy the full commit SHA, and open a PR to `DEEIX-AI/winc-registry` adding `plugins/yaohy2014.winc-json-tools.toml` with `repository`, `owner_id`, `repository_id`, `path = "plugins/winc-json-tools"`, `version` and `commit` (and `[[authors]]`). The plugin READMEs must disclose what the program reads, stores and sends; keep them accurate when behaviour changes.
