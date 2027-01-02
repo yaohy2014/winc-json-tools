@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2
+
+- Renamed the plugin ID from `yaohy2014.winc-json-tools` to `yaohy2014.winc-tools` to match the renamed repository `yaohy2014/winc-tools`. The Registry registration file is now `plugins/yaohy2014.winc-tools.toml`. Commands, settings, permissions, bundled binaries and plugin behaviour are unchanged.
+- Bumped the version because release `v1.2.1` is already published and the release workflow refuses to overwrite it.
+
 ## 1.2.1
 
 - The release workflow now also attaches standalone per-platform archives to the GitHub Release alongside the installable plugin ZIP: `winc-json-tools-windows-x64.zip`, `winc-json-tools-macos-x64.zip`, `winc-json-tools-macos-arm64.zip`, `winc-json-tools-linux-x64.zip` and `winc-json-tools-linux-arm64.zip`. Each contains the matching committed binary (`winc-json-tools.exe` on Windows, `winc-json-tools` on macOS and Linux). The plugin itself is unchanged, and the plugin ZIP remains the installable package that contains every binary.

@@ -9,7 +9,7 @@ A Winc plugin for JSON: validate, beautify, uglify, escape and unescape. It is a
 
 ## Install
 
-Install from the Winc Registry (Winc >= 0.4.0) once this plugin is registered, or open **Settings → Plugins → Add Plugin** and choose the folder `plugins/winc-json-tools/` (or the packaged ZIP `winc-json-tools-1.2.1.zip`). Then turn the plugin on under **Installed** and approve its permission to run the bundled executable: `bin/winc-json-tools.exe` on Windows, or `bin/winc-json-tools-unix` on macOS and Linux.
+Install from the Winc Registry (Winc >= 0.4.0) once this plugin is registered, or open **Settings → Plugins → Add Plugin** and choose the folder `plugins/winc-json-tools/` (or the packaged ZIP `winc-json-tools-1.2.2.zip`). Then turn the plugin on under **Installed** and approve its permission to run the bundled executable: `bin/winc-json-tools.exe` on Windows, or `bin/winc-json-tools-unix` on macOS and Linux.
 
 To work on the source, use **Add Plugin → Load Development Plugin** and select `plugins/winc-json-tools/`. The repository root has no manifest or locale copy of its own.
 
@@ -115,7 +115,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cargo build --release --locked
 winc plugin check .
-winc plugin pack . -o ../../winc-json-tools-1.2.1.zip
+winc plugin pack . -o ../../winc-json-tools-1.2.2.zip
 ```
 
 `.github/workflows/build.yml` runs the same format, lint and test checks on pushes to `main`/`master` that touch the plugin, builds every supported target in a matrix (Windows x64, Linux x64/arm64 with static musl linking, macOS x64/arm64), tests the native targets, smoke-tests the committed binaries where they can run, and uploads the built binaries as workflow artifacts. It then packages the committed plugin files (including every file in `bin/`) into the plugin ZIP and publishes GitHub Release `v<version>` with that ZIP plus five platform archives (`winc-json-tools-windows-x64.zip`, `winc-json-tools-macos-x64.zip`, `winc-json-tools-macos-arm64.zip`, `winc-json-tools-linux-x64.zip`, `winc-json-tools-linux-arm64.zip`), each holding the matching committed binary. It fails when release `v<version>` already exists, so bump `version` in `plugin.json` and add a `CHANGELOG.md` section before shipping again. The workflow never commits binaries: the builds are not byte-reproducible and `main` requires pull requests. After changing Rust sources, rebuild the `bin/` files, either locally with the target toolchain or from the workflow's build artifacts, and commit them through a PR so the Registry source archive and the release ZIP carry the same executables. Tests verify that every command target exists and that each committed binary has the expected format for its system and architecture.
@@ -124,7 +124,7 @@ The tests include unit tests in `src/lib.rs` and integration tests in `tests/cli
 
 `.cargo/config.toml` adds `-C target-feature=+crt-static` for the Windows x64 build so the executable does not need the Visual C++ runtime DLLs. This is a declarative plugin, so it cannot declare `main.binaries`; the binaries are committed in `bin/` and every command names its executable with a per-system `command` object. The Unix launcher picks the architecture at run time because the manifest only selects by system, not by architecture.
 
-To publish to [Winc Registry](https://github.com/DEEIX-AI/winc-registry), keep this directory at `plugins/winc-json-tools/`, keep the non-empty `LICENSE` and `README.md` inside it, and add a registration at `plugins/yaohy2014.winc-json-tools.toml` with the repository IDs, `path = "plugins/winc-json-tools"`, version `1.2.1` and the full commit SHA.
+To publish to [Winc Registry](https://github.com/DEEIX-AI/winc-registry), keep this directory at `plugins/winc-json-tools/`, keep the non-empty `LICENSE` and `README.md` inside it, and add a registration at `plugins/yaohy2014.winc-tools.toml` with the repository IDs, `path = "plugins/winc-json-tools"`, version `1.2.2` and the full commit SHA.
 
 ## License
 

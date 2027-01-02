@@ -1,5 +1,10 @@
 # 改动说明
 
+## 1.2.1 → 1.2.2
+
+- **插件 ID**：从 `yaohy2014.winc-json-tools` 改为 `yaohy2014.winc-tools`，与改名的仓库 `yaohy2014/winc-tools` 对齐；Registry 注册文件相应改为 `plugins/yaohy2014.winc-tools.toml`。命令、设置、权限、二进制和插件行为不变。
+- **版本**：从 1.2.1 升到 1.2.2，因为 `v1.2.1` 已发布，工作流拒绝覆盖已有 Release。同步 `plugin.json`、`Cargo.toml`、`Cargo.lock`、CHANGELOG、README、AGENTS 与测试断言。
+
 ## 1.2.0 → 1.2.1
 
 v1.2.0 的 Release 已经包含 Linux/macOS 可执行文件（都在插件 ZIP 里），但发布工作流只附带了这一个插件 ZIP；参考仓库是 code 插件，把六个平台的二进制分别作为 Release 附件供 `main.binaries` 下载。本次只调整发布附件和版本号，插件行为没变。
