@@ -1,4 +1,5 @@
 # Keep the bundled Windows executable self-contained: it should not require
-# the Visual C++ runtime DLLs on the machine running Winc.
+# the Visual C++ runtime DLLs on the machine running Winc. /Brepro makes the
+# PE timestamp and PDB GUID depend on the inputs, not the build time.
 [target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-feature=+crt-static"]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/Brepro"]

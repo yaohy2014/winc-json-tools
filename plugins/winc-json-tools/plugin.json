@@ -5,7 +5,7 @@
   "id": "yaohy2014.winc-json-tools",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "winc": ">=0.4.0",
   "license": "MIT",
   "categories": [

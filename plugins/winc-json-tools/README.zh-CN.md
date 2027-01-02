@@ -9,7 +9,7 @@ Winc JSON 工具是一个 Winc 的 JSON 插件：校验、美化、压缩、转�
 
 ## 安装
 
-完成 Registry 登记后，可从 Winc Registry 安装（需要 Winc >= 0.4.0）；也可以打开 **设置 → 插件 → 添加插件**，选择 `plugins/winc-json-tools/` 文件夹或打包好的 ZIP（`winc-json-tools-1.2.4.zip`）。然后在 **已安装** 中开启插件，并批准它运行插件自带可执行文件的权限：Windows 上是 `bin/winc-json-tools.exe`，macOS 和 Linux 上是 `bin/winc-json-tools-unix`。
+完成 Registry 登记后，可从 Winc Registry 安装（需要 Winc >= 0.4.0）；也可以打开 **设置 → 插件 → 添加插件**，选择 `plugins/winc-json-tools/` 文件夹或打包好的 ZIP（`winc-json-tools-1.2.5.zip`）。然后在 **已安装** 中开启插件，并批准它运行插件自带可执行文件的权限：Windows 上是 `bin/winc-json-tools.exe`，macOS 和 Linux 上是 `bin/winc-json-tools-unix`。
 
 如果要修改源码进行开发，使用 **添加插件 → 加载开发插件**，选择 `plugins/winc-json-tools/`。仓库根目录没有自己的清单或界面文本副本。
 
@@ -116,7 +116,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 cargo build --release --locked
 winc plugin check .
-winc plugin pack . -o ../../winc-json-tools-1.2.4.zip
+winc plugin pack . -o ../../winc-json-tools-1.2.5.zip
 ```
 
 `.github/workflows/build.yml` 会在推送到 `main`/`master` 且改动涉及插件时运行同样的格式、检查和测试，并通过构建矩阵编译所有支持的平台（Windows x64、使用静态 musl 链接的 Linux x64/arm64、macOS x64/arm64），在原生平台运行测试和已提交二进制的冒烟检查，并把构建出的二进制作为工作流附件上传。随后用仓库里已提交的插件文件（包括 `bin/` 中的全部文件）打包插件 ZIP，并发布 GitHub Release `v<version>`，同时附上五个平台压缩包（`winc-json-tools-windows-x64.zip`、`winc-json-tools-macos-x64.zip`、`winc-json-tools-macos-arm64.zip`、`winc-json-tools-linux-x64.zip`、`winc-json-tools-linux-arm64.zip`），每个包里是对应的已提交二进制。如果 `v<version>` 发布已经存在，工作流会失败，因此再次发布前需要提升 `plugin.json` 的 `version` 并更新 `CHANGELOG.md`。工作流不提交二进制：构建不是逐字节可复现的，而且 `main` 只接受 PR。改动 Rust 源码后，请在本地用对应目标工具链重新构建 `bin/` 里的文件，或从工作流的构建附件下载，然后随 PR 提交，这样 Registry 源码归档和发布 ZIP 里是同样的可执行文件。测试会检查每条命令的目标文件是否存在，以及每个已提交二进制是否符合对应系统和架构的格式。
@@ -125,7 +125,7 @@ winc plugin pack . -o ../../winc-json-tools-1.2.4.zip
 
 `.cargo/config.toml` 为 Windows x64 构建添加了 `-C target-feature=+crt-static`，因此可执行文件不依赖 Visual C++ 运行库 DLL。本插件是声明式插件，不能声明 `main.binaries`；二进制直接提交在 `bin/` 里，每条命令用按系统分键的 `command` 对象指定可执行文件。因为清单只按系统、不按架构选择，Unix 启动脚本在运行时挑选对应的架构二进制。
 
-要发布到 [Winc Registry](https://github.com/DEEIX-AI/winc-registry)，请保持本目录位于 `plugins/winc-json-tools/`，保证目录内有非空的 `LICENSE` 与 `README.md`，并在 `plugins/yaohy2014.winc-json-tools.toml` 添加包含仓库 ID、`path = "plugins/winc-json-tools"`、版本 `1.2.4` 与完整 commit SHA 的登记条目。
+要发布到 [Winc Registry](https://github.com/DEEIX-AI/winc-registry)，请保持本目录位于 `plugins/winc-json-tools/`，保证目录内有非空的 `LICENSE` 与 `README.md`，并在 `plugins/yaohy2014.winc-json-tools.toml` 添加包含仓库 ID、`path = "plugins/winc-json-tools"`、版本 `1.2.5` 与完整 commit SHA 的登记条目。
 
 ## 许可
 

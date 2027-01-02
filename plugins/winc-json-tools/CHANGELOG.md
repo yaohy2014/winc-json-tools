@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.5
+
+- Added the MSVC `/Brepro` linker flag to the Windows build, so the PE timestamp and PDB GUID are derived from the build inputs instead of the build time. The Windows executable is now reproducible across CI runs, making the committed binary match the workflow artifacts.
+- Rebuilt all committed binaries from the GitHub Actions build artifacts for 1.2.5.
+
 ## 1.2.4
 
 - Beautify and Uglify now only change insignificant whitespace. They validate the text and then copy every original token in order, so duplicate object keys, integer-like key order, number literals (`1.0`, `1e3`, long decimals) and string escapes (including lone surrogates such as `\ud800`) are preserved exactly. Invalid JSON and values whose top level is not an object, array or null are still returned unchanged.

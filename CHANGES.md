@@ -1,5 +1,10 @@
 # 改动说明
 
+## 1.2.4 → 1.2.5
+
+- **Windows 可复现构建**：在 `.cargo/config.toml` 为 `x86_64-pc-windows-msvc` 增加 `-C link-arg=/Brepro`，使 PE 时间戳和 PDB GUID 由构建输入决定而不是构建时间；同一源码多次 CI 构建的 Windows 产物哈希一致。
+- **版本与二进制**：升到 1.2.5，`bin/` 中的五个可执行文件重新取自 GitHub Actions 构建产物并提交。同步 `plugin.json`、`Cargo.toml`、`Cargo.lock`、CHANGELOG、README、AGENTS 与测试断言。
+
 ## 1.2.3 → 1.2.4
 
 - **格式化行为**：`beautify` / `uglify` 改为先校验 JSON，再只重写无意义空白；重复键、整数形式的键顺序、数字字面量（`1.0`、`1e3`、长小数）和字符串转义（包括 `\ud800` 孤立代理项）均原样保留。无效 JSON 和顶层非对象/数组/null 仍原样返回。
