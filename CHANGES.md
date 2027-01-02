@@ -1,5 +1,11 @@
 # 改动说明
 
+## 1.2.3 → 1.2.4
+
+- **格式化行为**：`beautify` / `uglify` 改为先校验 JSON，再只重写无意义空白；重复键、整数形式的键顺序、数字字面量（`1.0`、`1e3`、长小数）和字符串转义（包括 `\ud800` 孤立代理项）均原样保留。无效 JSON 和顶层非对象/数组/null 仍原样返回。
+- **性能**：解析对象时用 `HashMap` 检测重复键，避免大量键时的逐个查找。
+- **版本与二进制**：升到 1.2.4；`bin/` 中的可执行文件改为从 GitHub Actions 构建产物提交，替换原先内嵌个人工具链路径的本地构建文件。工作流的 `release` 任务现在只对 `main`/`master` 运行，其他分支的 `workflow_dispatch` 只构建并上传产物。同步 `plugin.json`、`Cargo.toml`、`Cargo.lock`、CHANGELOG、README、AGENTS 与测试。
+
 ## 1.2.2 → 1.2.3
 
 - **插件 ID**：恢复为 `yaohy2014.winc-json-tools`，与插件目录和可执行文件名保持一致；仓库仍是 `yaohy2014/winc-tools`，Registry 注册文件恢复为 `plugins/yaohy2014.winc-json-tools.toml`。命令、设置、权限、二进制和插件行为不变。

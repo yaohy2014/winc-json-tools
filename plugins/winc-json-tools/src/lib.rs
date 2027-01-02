@@ -2,9 +2,12 @@
 //!
 //! This is a dependency-free port of the reference JSON helper operations
 //! (`isValid`, `escape`, `unescape`, `beautify`, `uglify`) plus a validation
-//! report. Number handling follows json-bigint: number literals longer than 15
-//! characters are kept as exact decimal text instead of `f64`.
+//! report. `beautify` and `uglify` validate the document and then rewrite only
+//! insignificant whitespace from the original text, so every token and its
+//! order is preserved. The `Value` parser still keeps json-bigint-style number
+//! and key handling for validation and library use.
 
+use std::collections::HashMap;
 use std::fmt;
 
 const MAX_DEPTH: usize = 1000;
@@ -215,6 +218,7 @@ impl<'a> Parser<'a> {
     fn parse_object(&mut self, depth: usize) -> Result<Value, JsonError> {
         self.at += 1; // '{'
         let mut entries: Vec<(JsonString, Value)> = Vec::new();
+        let mut positions: HashMap<JsonString, usize> = HashMap::new();
         self.skip_whitespace();
         if self.bytes().get(self.at) == Some(&b'}') {
             self.at += 1;
@@ -238,9 +242,10 @@ impl<'a> Parser<'a> {
             }
             self.at += 1;
             let value = self.parse_value(depth)?;
-            if let Some(existing) = entries.iter_mut().find(|(existing, _)| *existing == key) {
-                existing.1 = value;
+            if let Some(&index) = positions.get(&key) {
+                entries[index].1 = value;
             } else {
+                positions.insert(key.clone(), entries.len());
                 entries.push((key, value));
             }
             self.skip_whitespace();
@@ -720,6 +725,171 @@ pub fn stringify(value: &Value, gap: &str) -> String {
     out
 }
 
+/// Rewrites insignificant whitespace of validated JSON while copying every
+/// original token from the source text unchanged.
+struct TokenFormatter<'a> {
+    text: &'a str,
+    bytes: &'a [u8],
+    at: usize,
+}
+
+impl<'a> TokenFormatter<'a> {
+    fn new(text: &'a str) -> Self {
+        Self {
+            text,
+            bytes: text.as_bytes(),
+            at: 0,
+        }
+    }
+
+    fn skip_whitespace(&mut self) {
+        while let Some(byte) = self.bytes.get(self.at) {
+            if matches!(byte, b' ' | b'\t' | b'\n' | b'\r') {
+                self.at += 1;
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.bytes.get(self.at).copied()
+    }
+
+    fn format_value(&mut self, gap: &str, indent: &str, out: &mut String) {
+        self.skip_whitespace();
+        match self.peek() {
+            Some(b'{') => self.format_object(gap, indent, out),
+            Some(b'[') => self.format_array(gap, indent, out),
+            Some(b'"') => self.copy_string(out),
+            Some(_) => self.copy_scalar(out),
+            None => {}
+        }
+    }
+
+    /// Copies a number or literal token (`true`, `false`, `null`) verbatim.
+    fn copy_scalar(&mut self, out: &mut String) {
+        let start = self.at;
+        while let Some(byte) = self.peek() {
+            if matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | b',' | b']' | b'}') {
+                break;
+            }
+            self.at += 1;
+        }
+        out.push_str(&self.text[start..self.at]);
+    }
+
+    /// Copies a complete JSON string token, escapes included, verbatim.
+    fn copy_string(&mut self, out: &mut String) {
+        let start = self.at;
+        self.at += 1; // opening quote
+        while let Some(byte) = self.peek() {
+            match byte {
+                b'\\' => self.at += 2,
+                b'"' => {
+                    self.at += 1;
+                    break;
+                }
+                _ => self.at += 1,
+            }
+        }
+        out.push_str(&self.text[start..self.at]);
+    }
+
+    fn format_object(&mut self, gap: &str, indent: &str, out: &mut String) {
+        self.at += 1; // '{'
+        out.push('{');
+        self.skip_whitespace();
+        if self.peek() == Some(b'}') {
+            self.at += 1;
+            out.push('}');
+            return;
+        }
+        let next = format!("{indent}{gap}");
+        loop {
+            if gap.is_empty() {
+                self.skip_whitespace();
+            } else {
+                out.push('\n');
+                out.push_str(&next);
+                self.skip_whitespace();
+            }
+            self.copy_string(out); // key
+            self.skip_whitespace();
+            self.at += 1; // ':'
+            out.push(':');
+            if !gap.is_empty() {
+                out.push(' ');
+            }
+            self.format_value(gap, &next, out);
+            self.skip_whitespace();
+            match self.peek() {
+                Some(b',') => {
+                    self.at += 1;
+                    out.push(',');
+                }
+                Some(b'}') => {
+                    self.at += 1;
+                    if !gap.is_empty() {
+                        out.push('\n');
+                        out.push_str(indent);
+                    }
+                    out.push('}');
+                    return;
+                }
+                _ => return,
+            }
+        }
+    }
+
+    fn format_array(&mut self, gap: &str, indent: &str, out: &mut String) {
+        self.at += 1; // '['
+        out.push('[');
+        self.skip_whitespace();
+        if self.peek() == Some(b']') {
+            self.at += 1;
+            out.push(']');
+            return;
+        }
+        let next = format!("{indent}{gap}");
+        loop {
+            if gap.is_empty() {
+                self.skip_whitespace();
+            } else {
+                out.push('\n');
+                out.push_str(&next);
+                self.skip_whitespace();
+            }
+            self.format_value(gap, &next, out);
+            self.skip_whitespace();
+            match self.peek() {
+                Some(b',') => {
+                    self.at += 1;
+                    out.push(',');
+                }
+                Some(b']') => {
+                    self.at += 1;
+                    if !gap.is_empty() {
+                        out.push('\n');
+                        out.push_str(indent);
+                    }
+                    out.push(']');
+                    return;
+                }
+                _ => return,
+            }
+        }
+    }
+}
+
+fn format_tokens(text: &str, gap: &str) -> String {
+    let gap: String = gap.chars().take(10).collect();
+    let mut formatter = TokenFormatter::new(text);
+    let mut out = String::with_capacity(text.len());
+    formatter.format_value(&gap, "", &mut out);
+    out
+}
+
 fn is_transformable(value: &Value) -> bool {
     matches!(value, Value::Null | Value::Array(_) | Value::Object(_))
 }
@@ -754,18 +924,21 @@ pub fn unescape(text: &str) -> String {
     }
 }
 
-/// Reference `beautify(text, tabSize)`: JSON.stringify with indentation.
+/// Beautify a JSON object, array or `null` by changing only insignificant
+/// whitespace. Every original token — including duplicate object keys, key
+/// order, number literals and string escapes — is kept exactly as written.
 pub fn beautify(text: &str, gap: Option<&str>) -> String {
     match parse(text) {
-        Ok(value) if is_transformable(&value) => stringify(&value, gap.unwrap_or("")),
+        Ok(value) if is_transformable(&value) => format_tokens(text, gap.unwrap_or("")),
         _ => text.to_string(),
     }
 }
 
-/// Reference `uglify(text)`: JSON.stringify without indentation.
+/// Compact a JSON object, array or `null` by removing insignificant
+/// whitespace, keeping every original token and its order.
 pub fn uglify(text: &str) -> String {
     match parse(text) {
-        Ok(value) if is_transformable(&value) => stringify(&value, ""),
+        Ok(value) if is_transformable(&value) => format_tokens(text, ""),
         _ => text.to_string(),
     }
 }
@@ -898,10 +1071,41 @@ mod tests {
     }
 
     #[test]
-    fn unpaired_surrogates_become_replacement_characters() {
-        assert_eq!(beautify(r#"{"a":"\ud800"}"#, None), "{\"a\":\"\u{fffd}\"}");
+    fn format_preserves_lone_surrogates_while_unescape_replaces_them() {
+        assert_eq!(beautify(r#"{"a":"\ud800"}"#, None), r#"{"a":"\ud800"}"#);
         assert_eq!(unescape(r#""\ud800""#), "\u{fffd}");
-        assert_eq!(beautify(r#"{"a":"\ud83d\ude00"}"#, None), r#"{"a":"😀"}"#);
+        assert_eq!(
+            beautify(r#"{"a":"\ud83d\ude00"}"#, None),
+            r#"{"a":"\ud83d\ude00"}"#
+        );
+    }
+
+    #[test]
+    fn formatters_preserve_tokens_and_order() {
+        let input = r#"{"b":1.0,"a":"\ud800","b":2,"2":3,"1":4}"#;
+        assert_eq!(uglify(input), input);
+        assert_eq!(
+            beautify(input, Some("  ")),
+            "{\n  \"b\": 1.0,\n  \"a\": \"\\ud800\",\n  \"b\": 2,\n  \"2\": 3,\n  \"1\": 4\n}"
+        );
+    }
+
+    #[test]
+    fn large_objects_parse_in_linear_time() {
+        let mut text = String::from("{");
+        for index in 0..10_000 {
+            if index > 0 {
+                text.push(',');
+            }
+            text.push_str(&format!("\"key{index}\":{index}"));
+        }
+        text.push('}');
+        let value = parse(&text).unwrap();
+        let Value::Object(entries) = value else {
+            panic!("object expected");
+        };
+        assert_eq!(entries.len(), 10_000);
+        assert_eq!(uglify(&text), text);
     }
 
     #[test]

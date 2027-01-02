@@ -186,7 +186,7 @@ fn unescape_adds_missing_quotes_and_keeps_invalid_text() {
 }
 
 #[test]
-fn beautify_formats_objects_and_arrays_like_json_stringify() {
+fn beautify_formats_objects_and_arrays_with_gap() {
     assert_eq!(
         beautify(r#"{"a":1,"b":[1,2],"c":{"d":true}}"#, Some("  ")),
         "{\n  \"a\": 1,\n  \"b\": [\n    1,\n    2\n  ],\n  \"c\": {\n    \"d\": true\n  }\n}"
@@ -233,18 +233,13 @@ fn uglify_removes_whitespace() {
 }
 
 #[test]
-fn numbers_keep_full_precision_like_json_bigint() {
-    let input = r#"{"id":9007199254740993,"twenty":12345678901234567890,"decimal":1.2345678901234567890123}"#;
+fn formatters_preserve_number_tokens() {
+    let input = r#"{"id":9007199254740993,"twenty":12345678901234567890,"decimal":1.2345678901234567890123,"n":123456789012345678901234567890}"#;
     assert_eq!(uglify(input), input);
-    // json-bigint's BigNumber formatting uses scientific notation for exponents >= 21.
-    assert_eq!(
-        uglify(r#"{"n":123456789012345678901234567890}"#),
-        r#"{"n":1.2345678901234567890123456789e+29}"#
-    );
-    // Ordinary numbers follow JSON.stringify.
+    assert_eq!(beautify(input, None), input);
     assert_eq!(
         uglify(r#"{"a":1.0,"b":1e3,"c":-0,"d":1e21,"e":1e20,"f":0.00000012,"g":1e-7}"#),
-        r#"{"a":1,"b":1000,"c":0,"d":1e+21,"e":100000000000000000000,"f":1.2e-7,"g":1e-7}"#
+        r#"{"a":1.0,"b":1e3,"c":-0,"d":1e21,"e":1e20,"f":0.00000012,"g":1e-7}"#
     );
     assert_eq!(
         beautify(r#"{"id":9007199254740993}"#, Some("  ")),
@@ -253,21 +248,36 @@ fn numbers_keep_full_precision_like_json_bigint() {
 }
 
 #[test]
-fn strings_and_keys_are_serialized_like_json_bigint() {
+fn formatters_preserve_string_tokens() {
     let input = r#"{"s":"a\"b\\c\n\t/","u":"中文 🚀","c":"\u0001","k\n":"v"}"#;
     assert_eq!(uglify(input), input);
-    // json-bigint escapes U+2028 and U+007F where JSON.stringify leaves them raw.
     let special = format!("{{\"a\":\"{}\u{7f}\"}}", '\u{2028}');
-    assert_eq!(uglify(&special), r#"{"a":"\u2028\u007f"}"#);
-    assert_eq!(uglify(r#"{"emoji":"\ud83d\ude00"}"#), r#"{"emoji":"😀"}"#);
-    // Lone surrogates become U+FFFD when written as UTF-8, like the reference.
-    assert_eq!(uglify(r#"{"a":"\ud800"}"#), "{\"a\":\"\u{fffd}\"}");
+    assert_eq!(uglify(&special), special);
+    assert_eq!(
+        uglify(r#"{"emoji":"\ud83d\ude00"}"#),
+        r#"{"emoji":"\ud83d\ude00"}"#
+    );
+    assert_eq!(uglify(r#"{"a":"\ud800"}"#), r#"{"a":"\ud800"}"#);
 }
 
 #[test]
-fn duplicate_keys_keep_last_value_and_integer_keys_sort_first() {
-    assert_eq!(uglify(r#"{"a":1,"a":2}"#), r#"{"a":2}"#);
-    assert_eq!(uglify(r#"{"2":1,"1":2,"a":3}"#), r#"{"1":2,"2":1,"a":3}"#);
+fn formatters_preserve_duplicate_keys_and_key_order() {
+    assert_eq!(uglify(r#"{"a":1,"a":2}"#), r#"{"a":1,"a":2}"#);
+    assert_eq!(uglify(r#"{"2":1,"1":2,"a":3}"#), r#"{"2":1,"1":2,"a":3}"#);
+    assert_eq!(
+        beautify(r#"{"2":1,"1":2,"a":3}"#, Some("  ")),
+        "{\n  \"2\": 1,\n  \"1\": 2,\n  \"a\": 3\n}"
+    );
+}
+
+#[test]
+fn formatters_only_change_whitespace() {
+    let input = r#"{"a":1,"2":"\ud800","a":2,"1":1.0}"#;
+    assert_eq!(uglify(input), input);
+    assert_eq!(
+        beautify(input, Some("  ")),
+        "{\n  \"a\": 1,\n  \"2\": \"\\ud800\",\n  \"a\": 2,\n  \"1\": 1.0\n}"
+    );
 }
 
 #[test]
@@ -419,7 +429,7 @@ fn manifest_and_locales_are_consistent() {
     assert_eq!(text(field(&manifest, "type")), "declarative");
     assert_eq!(text(field(&manifest, "id")), "yaohy2014.winc-json-tools");
     assert_eq!(text(field(&manifest, "license")), "MIT");
-    assert_eq!(text(field(&manifest, "version")), "1.2.3");
+    assert_eq!(text(field(&manifest, "version")), "1.2.4");
     assert!(member(&manifest, "requires").is_none());
 
     let platforms: Vec<String> = array(field(&manifest, "platforms"))

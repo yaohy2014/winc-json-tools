@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+
+- Beautify and Uglify now only change insignificant whitespace. They validate the text and then copy every original token in order, so duplicate object keys, integer-like key order, number literals (`1.0`, `1e3`, long decimals) and string escapes (including lone surrogates such as `\ud800`) are preserved exactly. Invalid JSON and values whose top level is not an object, array or null are still returned unchanged.
+- Object parsing now uses a hash map for duplicate-key detection instead of scanning all earlier keys, keeping objects with many keys linear.
+- Rebuilt the committed binaries from the GitHub Actions build artifacts instead of local builds, so the shipped executables can be traced back to a CI run.
+
 ## 1.2.3
 
 - Restored the plugin ID to `yaohy2014.winc-json-tools` so it matches the plugin directory and bundled binary names. The repository remains `yaohy2014/winc-tools`, and the Registry registration file is `plugins/yaohy2014.winc-json-tools.toml`. Commands, settings, permissions, bundled binaries and plugin behaviour are unchanged.
